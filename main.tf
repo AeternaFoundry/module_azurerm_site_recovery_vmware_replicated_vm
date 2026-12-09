@@ -42,5 +42,15 @@ resource "azurerm_site_recovery_vmware_replicated_vm" "site_recovery_vmware_repl
       test_subnet_name   = network_interface.value.test_subnet_name
     }
   }
+
+  dynamic "timeouts" {
+    for_each = each.value.timeouts != null ? [each.value.timeouts] : []
+    content {
+      create = timeouts.value.create
+      delete = timeouts.value.delete
+      read   = timeouts.value.read
+      update = timeouts.value.update
+    }
+  }
 }
 

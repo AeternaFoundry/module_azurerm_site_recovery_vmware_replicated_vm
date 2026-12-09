@@ -34,6 +34,11 @@ Optional:
         - target_static_ip (optional)
         - target_subnet_name (optional)
         - test_subnet_name (optional)
+    - timeouts (block):
+        - create (optional)
+        - delete (optional)
+        - read (optional)
+        - update (optional)
 EOT
 
   type = map(object({
@@ -70,6 +75,133 @@ EOT
       target_subnet_name = optional(string)
       test_subnet_name   = optional(string)
     })))
+    timeouts = optional(object({
+      create = optional(string)
+      delete = optional(string)
+      read   = optional(string)
+      update = optional(string)
+    }))
   }))
+  validation {
+    condition = alltrue([
+      for k, v in var.site_recovery_vmware_replicated_vms : (
+        length(v.name) > 0
+      )
+    ])
+    error_message = "must not be empty"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.site_recovery_vmware_replicated_vms : (
+        length(v.source_vm_name) > 0
+      )
+    ])
+    error_message = "must not be empty"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.site_recovery_vmware_replicated_vms : (
+        length(v.appliance_name) > 0
+      )
+    ])
+    error_message = "must not be empty"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.site_recovery_vmware_replicated_vms : (
+        length(v.physical_server_credential_name) > 0
+      )
+    ])
+    error_message = "must not be empty"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.site_recovery_vmware_replicated_vms : (
+        v.license_type == null || (contains(["NoLicenseType", "NotSpecified", "WindowsServer"], v.license_type))
+      )
+    ])
+    error_message = "must be one of: NoLicenseType, NotSpecified, WindowsServer"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.site_recovery_vmware_replicated_vms : (
+        length(v.target_vm_name) > 0
+      )
+    ])
+    error_message = "must not be empty"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.site_recovery_vmware_replicated_vms : (
+        v.default_recovery_disk_type == null || (contains(["Premium_LRS", "PremiumV2_LRS", "Premium_ZRS", "Standard_LRS", "StandardSSD_LRS", "StandardSSD_ZRS", "UltraSSD_LRS"], v.default_recovery_disk_type))
+      )
+    ])
+    error_message = "must be one of: Premium_LRS, PremiumV2_LRS, Premium_ZRS, Standard_LRS, StandardSSD_LRS, StandardSSD_ZRS, UltraSSD_LRS"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.site_recovery_vmware_replicated_vms : (
+        v.multi_vm_group_name == null || (length(v.multi_vm_group_name) > 0)
+      )
+    ])
+    error_message = "must not be empty"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.site_recovery_vmware_replicated_vms : (
+        v.target_vm_size == null || (length(v.target_vm_size) > 0)
+      )
+    ])
+    error_message = "must not be empty"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.site_recovery_vmware_replicated_vms : (
+        v.target_zone == null || (length(v.target_zone) > 0)
+      )
+    ])
+    error_message = "must not be empty"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.site_recovery_vmware_replicated_vms : (
+        v.managed_disk == null || alltrue([for item in v.managed_disk : (length(item.disk_id) > 0)])
+      )
+    ])
+    error_message = "must not be empty"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.site_recovery_vmware_replicated_vms : (
+        v.managed_disk == null || alltrue([for item in v.managed_disk : (contains(["Premium_LRS", "PremiumV2_LRS", "Premium_ZRS", "Standard_LRS", "StandardSSD_LRS", "StandardSSD_ZRS", "UltraSSD_LRS"], item.target_disk_type))])
+      )
+    ])
+    error_message = "must be one of: Premium_LRS, PremiumV2_LRS, Premium_ZRS, Standard_LRS, StandardSSD_LRS, StandardSSD_ZRS, UltraSSD_LRS"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.site_recovery_vmware_replicated_vms : (
+        v.network_interface == null || alltrue([for item in v.network_interface : (can(regex("^[a-fA-F0-9]{2}(:[a-fA-F0-9]{2}){5}$", item.source_mac_address)))])
+      )
+    ])
+    error_message = "The `source_mac_address` must be in format `00:00:00:00:00:00`"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.site_recovery_vmware_replicated_vms : (
+        v.network_interface == null || alltrue([for item in v.network_interface : (item.target_subnet_name == null || (length(item.target_subnet_name) > 0))])
+      )
+    ])
+    error_message = "must not be empty"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.site_recovery_vmware_replicated_vms : (
+        v.network_interface == null || alltrue([for item in v.network_interface : (item.test_subnet_name == null || (length(item.test_subnet_name) > 0))])
+      )
+    ])
+    error_message = "must not be empty"
+  }
+  # Note: 25 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
 }
 
