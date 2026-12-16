@@ -9,17 +9,17 @@ resource "azurerm_site_recovery_vmware_replicated_vm" "site_recovery_vmware_repl
   source_vm_name                             = each.value.source_vm_name
   target_resource_group_id                   = each.value.target_resource_group_id
   target_vm_name                             = each.value.target_vm_name
-  target_vm_size                             = each.value.target_vm_size
-  target_proximity_placement_group_id        = each.value.target_proximity_placement_group_id
-  target_network_id                          = each.value.target_network_id
-  target_boot_diagnostics_storage_account_id = each.value.target_boot_diagnostics_storage_account_id
-  target_availability_set_id                 = each.value.target_availability_set_id
-  default_recovery_disk_type                 = each.value.default_recovery_disk_type
-  license_type                               = each.value.license_type
-  default_target_disk_encryption_set_id      = each.value.default_target_disk_encryption_set_id
-  target_zone                                = each.value.target_zone
   default_log_storage_account_id             = each.value.default_log_storage_account_id
+  default_recovery_disk_type                 = each.value.default_recovery_disk_type
+  default_target_disk_encryption_set_id      = each.value.default_target_disk_encryption_set_id
+  license_type                               = each.value.license_type
   multi_vm_group_name                        = each.value.multi_vm_group_name
+  target_availability_set_id                 = each.value.target_availability_set_id
+  target_boot_diagnostics_storage_account_id = each.value.target_boot_diagnostics_storage_account_id
+  target_network_id                          = each.value.target_network_id
+  target_proximity_placement_group_id        = each.value.target_proximity_placement_group_id
+  target_vm_size                             = each.value.target_vm_size
+  target_zone                                = each.value.target_zone
   test_network_id                            = each.value.test_network_id
 
   dynamic "managed_disk" {
